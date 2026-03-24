@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "Language-Partner",
+	"name": "Language Partner",
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "AI-powered language learning assistant for writing, vocabulary, and feedback",
+	"author": "Josephyv",
+	"authorUrl": "https://github.com/Josephyv",
 	"isDesktopOnly": false
 }
