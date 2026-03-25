@@ -21,7 +21,7 @@ type LLMClient = {
 	chat(messages: ChatMessage[]):  Promise<ChatResponse>
 }
 
-type AvailableProviders = 'openai' | 'gemini' | 'ollama' | 'anthorpic' | 'MiniMax';
+type AvailableProviders = 'openai' | 'gemini' | 'ollama' | 'anthropic' | 'minimax';
 
 type Config = {
 	provider: AvailableProviders;
