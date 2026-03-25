@@ -1,27 +1,28 @@
-import { createOpenAiCompatible } from "./openai-compatible";
-import { createGeminiCompatible } from "./gemini";
-import {Config, LLMClient,} from "types";
-import { createAnthropicCompatible } from "./anthropic";
-
-
-const compatibleProviders = {
-	openai: ['openai', 'ollama', 'qwen'],
-	gemini: ['gemini'],
-	anthropic: ['anthropic', 'minimax']
-}
-
+import { createOpenAI } from "./providers/openai";
+import { createOllama } from "./providers/ollama";
+import { createGemini } from "./providers/gemini";
+import { createAnthropic } from "./providers/anthropic";
+import { createMiniMax } from "./providers/minimax";
+import { createQwen } from "./providers/qwen";
+import { Config, LLMClient } from "../../types";
 
 export const CreateClient = (config: Config | undefined): LLMClient | undefined => {
-	if(!config) return undefined;
-	if(compatibleProviders.openai.includes(config.provider)){
-		return createOpenAiCompatible(config)
-	}
-	if(compatibleProviders.gemini.includes(config.provider)){
-		return createGeminiCompatible(config)
-	}
-	if(compatibleProviders.anthropic.includes(config.provider)){
-		return createAnthropicCompatible(config)
-	}
-	return undefined;
-}
+	if (!config) return undefined;
 
+	switch (config.provider) {
+		case 'openai':
+			return createOpenAI(config);
+		case 'ollama':
+			return createOllama(config);
+		case 'gemini':
+			return createGemini(config);
+		case 'anthropic':
+			return createAnthropic(config);
+		case 'minimax':
+			return createMiniMax(config);
+		case 'qwen':
+			return createQwen(config);
+		default:
+			return undefined;
+	}
+};

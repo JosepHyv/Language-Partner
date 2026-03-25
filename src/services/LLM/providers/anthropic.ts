@@ -1,0 +1,49 @@
+import { requestUrl, RequestUrlParam } from 'obsidian';
+import { Config, LLMClient, ChatMessage } from '../../../types';
+
+export const createAnthropic = (config: Config): LLMClient => ({
+	name: 'anthropic',
+	chat: async (messages: ChatMessage[]) => {
+		const baseUrl = config.baseUrl || 'https://api.anthropic.com';
+		const url = `${baseUrl}/v1/messages`;
+
+		const systemMsg = messages.find(msg => msg.role === 'system');
+		const userMessages = messages
+			.filter(msg => msg.role === 'user' || msg.role === 'assistant')
+			.map(msg => ({
+				role: msg.role,
+				content: msg.content,
+			}));
+
+		const response = await requestUrl({
+			url,
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'anthropic-version': '2023-06-01',
+				'x-api-key': config.apiKey || '',
+			},
+			body: JSON.stringify({
+				model: config.model,
+				max_tokens: 4096,
+				system: systemMsg?.content,
+				messages: userMessages,
+			}),
+		});
+
+		if (response.status >= 400) {
+			throw new Error(`Anthropic error: ${response.status} - ${response.text}`);
+		}
+
+		const data = JSON.parse(response.text);
+		const textBlock = data.content?.find((block: { type: string }) => block.type === 'text');
+		
+		return {
+			content: textBlock?.text || '',
+			usage: {
+				input_tokens: data.usage?.input_tokens,
+				output_tokens: data.usage?.output_tokens,
+			},
+		};
+	},
+});
