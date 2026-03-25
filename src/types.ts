@@ -21,7 +21,9 @@ type LLMClient = {
 	chat(messages: ChatMessage[]):  Promise<ChatResponse>
 }
 
-type AvailableProviders = 'openai' | 'gemini' | 'ollama' | 'anthropic' | 'minimax';
+export const AVAILABLE_PROVIDERS = ['openai', 'gemini', 'ollama', 'anthropic', 'minimax'] as const;
+
+type AvailableProviders = typeof AVAILABLE_PROVIDERS[number];
 
 type Config = {
 	provider: AvailableProviders;
@@ -35,5 +37,5 @@ export type {
 	ChatResponse,
 	Config,
 	LLMClient,
-	AvailableProviders
+	AvailableProviders,
 }

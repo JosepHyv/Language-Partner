@@ -11,14 +11,17 @@ const compatibleProviders = {
 }
 
 
-export const CreateClient = (config: Config): LLMClient => {
+export const CreateClient = (config: Config | undefined): LLMClient | undefined => {
+	if(!config) return undefined;
+	if(compatibleProviders.openai.includes(config.provider)){
+		return createOpenAiCompatible(config)
+	}
 	if(compatibleProviders.gemini.includes(config.provider)){
 		return createGeminiCompatible(config)
 	}
 	if(compatibleProviders.anthropic.includes(config.provider)){
 		return createAnthropicCompatible(config)
 	}
-	return createOpenAiCompatible(config)
-
+	return undefined;
 }
 

@@ -7,7 +7,9 @@ export const createOpenAiCompatible = (config: Config): LLMClient =>({
 	chat: async (messages: ChatMessage[]) => {
 		const client = new OpenAI({
 			baseURL: config.baseUrl || ' https://api.openai.com/v1',
-			apiKey: config.apiKey || ''
+			apiKey: config.apiKey || '',
+			dangerouslyAllowBrowser: true,
+
 		})
 		const response = await client.chat.completions.create({
 			model: config.model,

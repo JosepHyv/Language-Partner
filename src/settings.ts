@@ -1,47 +1,44 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import MyPlugin from "./main";
-
+import LanguagePartner from "./main";
+import { AvailableProviders, AVAILABLE_PROVIDERS } from "types";
 export type TargetLanguage = 'en' | 'es' | 'ru' | 'zh' | 'ja' | 'de';
-export type ProviderType = 'openai' | 'gemini' | 'anthropic' | 'ollama' | 'minimax';
+export type ProviderType = typeof AVAILABLE_PROVIDERS[number];
 
 export interface ProviderConfig {
+	baseUrl?: string;
 	apiKey?: string;
 	model: string;
 }
 
-export interface OllamaConfig {
-	baseUrl: string;
-	model: string;
-}
 
-export interface MyPluginSettings {
-	activeProvider: ProviderType;
+export interface LanguagePartnerSettings {
+	activeProvider: AvailableProviders;
 	openai: ProviderConfig;
 	gemini: ProviderConfig;
 	anthropic: ProviderConfig;
-	ollama: OllamaConfig;
+	ollama: ProviderConfig;
 	minimax: ProviderConfig;
 	targetLanguage: TargetLanguage;
 	showModalAfterGenerate: boolean;
 	autoInsertFeedback: boolean;
 }
 
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
 	activeProvider: 'openai',
 	openai: { apiKey: '', model: 'gpt-5.4-nano' },
 	gemini: { apiKey: '', model: 'gemini-3.1-flash-lite-preview' },
 	anthropic: { apiKey: '', model: 'claude-sonnet-4-6' },
 	ollama: { baseUrl: 'http://localhost:11434', model: 'llama3.2:2b' },
-	minimax: { apiKey: '', model: 'MiniMax-M2.7-highspeed' },
+	minimax: { baseUrl: 'https://api.minimax.io/anthropic', apiKey: '', model: 'MiniMax-M2.7-highspeed' },
 	targetLanguage: 'en',
 	showModalAfterGenerate: true,
 	autoInsertFeedback: false,
 };
 
 export class LanguagePartnerSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+	plugin: LanguagePartner;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: LanguagePartner) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -87,7 +84,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 			.setDesc('Local Ollama server URL')
 			.addText(text => text
 				.setPlaceholder('http://localhost:11434')
-				.setValue(this.plugin.settings.ollama.baseUrl)
+				.setValue(this.plugin.settings.ollama.baseUrl || '')
 				.onChange(async (value) => {
 					this.plugin.settings.ollama.baseUrl = value;
 					await this.plugin.saveSettings();
@@ -124,14 +121,14 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 			.addText(text => {
 				const config = provider === 'ollama'
 					? this.plugin.settings.ollama
-					: this.plugin.settings[provider as keyof MyPluginSettings] as ProviderConfig;
+					: this.plugin.settings[provider as keyof LanguagePartnerSettings] as ProviderConfig;
 				text.setPlaceholder(config?.model || '');
 				text.setValue(config?.model || '');
 				text.onChange(async (value) => {
 					if (provider === 'ollama') {
 						this.plugin.settings.ollama.model = value;
 					} else {
-						(this.plugin.settings[provider as keyof MyPluginSettings] as ProviderConfig).model = value;
+						(this.plugin.settings[provider as keyof LanguagePartnerSettings] as ProviderConfig).model = value;
 					}
 					await this.plugin.saveSettings();
 				});
