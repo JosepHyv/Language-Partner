@@ -1,90 +1,105 @@
-# Obsidian Sample Plugin
+# Language Partner
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+AI-powered language learning assistant for Obsidian.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Features
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+- **Generate Vocabulary**: Create vocabulary tables from word lists
+- **Check Writing**: Get feedback on your writing
+- **Rewrite**: Improve natural expression
+- **Multi-provider**: OpenAI, Gemini, Anthropic, Ollama, MiniMax, Qwen
+- **Streaming**: Real-time response (especially useful for local models)
+- **Mobile**: Works on iOS and Android
 
-## First time developing plugins?
+## Installation
 
-Quick starting guide for new plugin devs:
+### From Community Plugins (coming soon)
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+1. Open Settings → Community plugins
+2. Search "Language Partner"
+3. Install and enable
 
-## Releasing new releases
+### Manual
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+1. Download release assets
+2. Copy to `.obsidian/plugins/language-partner/`
+3. Reload Obsidian
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+## Configuration
 
-## Adding your plugin to the community plugin list
+### 1. Select Provider
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+Go to Settings → Language Partner → Provider Configuration
 
-## How to use
+Supported providers:
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+- **OpenAI** - GPT models
+- **Google Gemini** - Gemini models
+- **Anthropic** - Claude models
+- **Ollama** - Local models
+- **MiniMax** - MiniMax models
+- **Qwen** - Alibaba models
 
-## Manually installing the plugin
+### 2. Configure API Keys
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+Enter your API key for the selected provider.
 
-## Improve code quality with eslint
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+### 3. Set Target Language
 
-## Funding URL
+Choose the language you're learning.
 
-You can include funding URLs where people who use your plugin can financially support it.
+### 4. Enable Streaming (optional)
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+Recommended for local models (Ollama).
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+## Usage
+
+### Generate Vocabulary
+
+1. Select a list of words in your note:
+
+```
+- yellow
+- home
+- happy
 ```
 
-If you have multiple URLs, you can also do:
+2. Open command palette (`Ctrl+P` / `Cmd+P`)
+3. Run "Language Partner: Generate Vocabulary"
+4. Choose Insert at End, Replace, or Copy
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
-```
+### Check Writing
 
-## API Documentation
+1. Select your text
+2. Run "Language Partner: Check Writing"
+3. Get feedback on grammar, vocabulary, and structure
 
-See https://docs.obsidian.md
+### Rewrite
+
+1. Select a phrase or sentence
+2. Run "Language Partner: Rewrite"
+3. Get natural alternatives
+
+## Supported Languages
+
+- English
+- Spanish
+- Russian
+- Chinese
+- Japanese
+- German
+
+## Requirements
+
+- Obsidian 1.5.0+
+- API key for your chosen provider (except Ollama)
+
+## Privacy
+
+- All API calls are made directly from your device
+- No data is stored on external servers
+- For local models (Ollama), data never leaves your device
+
+## License
+
+MIT
