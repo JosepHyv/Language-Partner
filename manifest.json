@@ -1,8 +1,8 @@
 {
-	"id": "Language-Partner",
+	"id": "language-partner",
 	"name": "Language Partner",
 	"version": "1.0.0",
-	"minAppVersion": "0.15.0",
+	"minAppVersion": "1.5.0",
 	"description": "AI-powered language learning assistant for writing, vocabulary, and feedback",
 	"author": "Josephyv",
 	"authorUrl": "https://github.com/Josephyv",
