@@ -18,10 +18,10 @@ type ChatMessage = {
 
 type LLMClient = {
 	name: string;
-	chat(messages: ChatMessage[]):  Promise<ChatResponse>
+	chat(messages: ChatMessage[], onChunk?: (chunk: string) => void): Promise<ChatResponse>;
 }
 
-export const AVAILABLE_PROVIDERS = ['openai', 'gemini', 'ollama', 'anthropic', 'minimax'] as const;
+export const AVAILABLE_PROVIDERS = ['openai', 'gemini', 'ollama', 'anthropic', 'minimax', 'qwen'] as const;
 
 type AvailableProviders = typeof AVAILABLE_PROVIDERS[number];
 
@@ -30,6 +30,7 @@ type Config = {
 	apiKey?: string;
 	baseUrl?: string;
 	model: string;
+	streaming?: boolean;
 }
 
 export type {

@@ -5,6 +5,7 @@ import { CreateClient } from './services/LLM';
 import { createVocabularyPrompt } from './services/LLM/prompts/generate';
 import { createCheckPrompt } from './services/LLM/prompts/check';
 import { createRewritePrompt } from './services/LLM/prompts/rewrite';
+import { FeedbackModal } from './ui/feedback-modal';
 
 type ProviderType = typeof AVAILABLE_PROVIDERS[number];
 
@@ -20,6 +21,7 @@ export default class LanguagePartner extends Plugin {
 			model: providerSettings.model,
 			apiKey: providerSettings.apiKey,
 			baseUrl: providerSettings.baseUrl,
+			streaming: this.settings.streaming,
 		};
 
 		const client = CreateClient(config);
@@ -54,10 +56,20 @@ export default class LanguagePartner extends Plugin {
 		try {
 			const client = this.getClient();
 			const messages = createVocabularyPrompt(words, this.settings.targetLanguage);
-			const response = await client.chat(messages);
 
-			editor.replaceSelection('\n\n' + response.content);
-			new Notice('Vocabulary generated!');
+			if (this.settings.streaming) {
+				const modal = new FeedbackModal(this.app, '', editor, 'generate');
+				modal.open();
+				
+				await client.chat(messages, (chunk) => {
+					modal.appendChunk(chunk);
+				});
+				
+				await modal.finishStreaming();
+			} else {
+				const response = await client.chat(messages);
+				new FeedbackModal(this.app, response.content, editor, 'generate').open();
+			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);
@@ -76,10 +88,20 @@ export default class LanguagePartner extends Plugin {
 		try {
 			const client = this.getClient();
 			const messages = createCheckPrompt(selection, this.settings.targetLanguage);
-			const response = await client.chat(messages);
 
-			editor.replaceSelection('\n\n---\n### Feedback\n' + response.content);
-			new Notice('Writing checked!');
+			if (this.settings.streaming) {
+				const modal = new FeedbackModal(this.app, '', editor, 'check');
+				modal.open();
+				
+				await client.chat(messages, (chunk) => {
+					modal.appendChunk(chunk);
+				});
+				
+				await modal.finishStreaming();
+			} else {
+				const response = await client.chat(messages);
+				new FeedbackModal(this.app, response.content, editor, 'check').open();
+			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);
@@ -98,10 +120,20 @@ export default class LanguagePartner extends Plugin {
 		try {
 			const client = this.getClient();
 			const messages = createRewritePrompt(selection, this.settings.targetLanguage);
-			const response = await client.chat(messages);
 
-			editor.replaceSelection('\n\n---\n### Rewrite Suggestions\n' + response.content);
-			new Notice('Alternatives generated!');
+			if (this.settings.streaming) {
+				const modal = new FeedbackModal(this.app, '', editor, 'rewrite');
+				modal.open();
+				
+				await client.chat(messages, (chunk) => {
+					modal.appendChunk(chunk);
+				});
+				
+				await modal.finishStreaming();
+			} else {
+				const response = await client.chat(messages);
+				new FeedbackModal(this.app, response.content, editor, 'rewrite').open();
+			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);

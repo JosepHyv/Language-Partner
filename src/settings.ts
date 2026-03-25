@@ -18,9 +18,11 @@ export interface LanguagePartnerSettings {
 	anthropic: ProviderConfig;
 	ollama: ProviderConfig;
 	minimax: ProviderConfig;
+	qwen: ProviderConfig;
 	targetLanguage: TargetLanguage;
 	showModalAfterGenerate: boolean;
 	autoInsertFeedback: boolean;
+	streaming: boolean;
 }
 
 export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
@@ -28,11 +30,13 @@ export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
 	openai: { apiKey: '', model: 'gpt-5.4-nano' },
 	gemini: { apiKey: '', model: 'gemini-3.1-flash-lite-preview' },
 	anthropic: { apiKey: '', model: 'claude-sonnet-4-6' },
-	ollama: { baseUrl: 'http://localhost:11434', model: 'llama3.2:2b' },
+	ollama: { baseUrl: 'http://localhost:11434', model: 'llama3.2:1b' },
 	minimax: { baseUrl: 'https://api.minimax.io/anthropic', apiKey: '', model: 'MiniMax-M2.7-highspeed' },
+	qwen: { apiKey: '', model: 'qwen-turbo' },
 	targetLanguage: 'en',
 	showModalAfterGenerate: true,
 	autoInsertFeedback: false,
+	streaming: false,
 };
 
 export class LanguagePartnerSettingTab extends PluginSettingTab {
@@ -78,6 +82,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 		this.addApiKeyField('gemini', 'Gemini API Key', 'AIza...');
 		this.addApiKeyField('anthropic', 'Anthropic API Key', 'sk-ant-...');
 		this.addApiKeyField('minimax', 'MiniMax API Key', '...');
+		this.addApiKeyField('qwen', 'Qwen API Key', '...');
 
 		new Setting(this.containerEl)
 			.setName('Ollama Base URL')
@@ -95,6 +100,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 		this.addModelField('anthropic', 'Anthropic Model');
 		this.addModelField('ollama', 'Ollama Model');
 		this.addModelField('minimax', 'MiniMax Model');
+		this.addModelField('qwen', 'Qwen Model');
 	}
 
 	private addApiKeyField(provider: ProviderType, name: string, placeholder: string): void {
@@ -183,6 +189,17 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 				toggle.setValue(this.plugin.settings.autoInsertFeedback);
 				toggle.onChange(async (value) => {
 					this.plugin.settings.autoInsertFeedback = value;
+					await this.plugin.saveSettings();
+				});
+			});
+
+		new Setting(this.containerEl)
+			.setName('Streaming Response')
+			.setDesc('Show response as it generates (recommended for local models)')
+			.addToggle(toggle => {
+				toggle.setValue(this.plugin.settings.streaming);
+				toggle.onChange(async (value) => {
+					this.plugin.settings.streaming = value;
 					await this.plugin.saveSettings();
 				});
 			});
