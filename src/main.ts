@@ -1,13 +1,11 @@
 import { Editor, Notice, Plugin } from 'obsidian';
 import { DEFAULT_SETTINGS, LanguagePartnerSettings, LanguagePartnerSettingTab } from "./settings";
-import { AVAILABLE_PROVIDERS, Config } from './types';
+import { Config } from './types';
 import { CreateClient } from './services/LLM';
 import { createVocabularyPrompt } from './services/LLM/prompts/generate';
 import { createCheckPrompt } from './services/LLM/prompts/check';
 import { createRewritePrompt } from './services/LLM/prompts/rewrite';
 import { FeedbackModal } from './ui/feedback-modal';
-
-type ProviderType = typeof AVAILABLE_PROVIDERS[number];
 
 export default class LanguagePartner extends Plugin {
 	settings: LanguagePartnerSettings;
@@ -146,19 +144,19 @@ export default class LanguagePartner extends Plugin {
 
 		this.addCommand({
 			id: 'lp-generate-vocabulary',
-			name: 'Generate Vocabulary',
+			name: 'Generate vocabulary',
 			editorCallback: (editor, _view) => this.generateVocabulary(editor),
 		});
 
 		this.addCommand({
 			id: 'lp-check-writing',
-			name: 'Check Writing',
+			name: 'Check writing',
 			editorCallback: (editor, _view) => this.checkWriting(editor),
 		});
 
 		this.addCommand({
 			id: 'lp-rewrite-text',
-			name: 'Rewrite (How Can I Write)',
+			name: 'How can i write',
 			editorCallback: (editor, _view) => this.rewriteText(editor),
 		});
 	}

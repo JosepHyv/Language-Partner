@@ -1,5 +1,9 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage } from '../../../types';
+import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+
+interface MiniMaxResponse {
+	choices?: Array<{ message?: { content?: string } }>;
+}
 
 export const createMiniMax = (config: Config): LLMClient => ({
 	name: 'minimax',
@@ -35,7 +39,7 @@ export const createMiniMax = (config: Config): LLMClient => ({
 			throw new Error(`MiniMax error: ${response.status} - ${response.text}`);
 		}
 
-		const data = JSON.parse(response.text);
+		const data = parseJson<MiniMaxResponse>(response.text);
 		return {
 			content: data.choices?.[0]?.message?.content || '',
 		};

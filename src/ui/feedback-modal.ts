@@ -30,9 +30,7 @@ export class FeedbackModal extends Modal {
 	async onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.style.padding = '20px';
-		contentEl.style.maxHeight = '70vh';
-		contentEl.style.overflow = 'auto';
+		contentEl.addClass('lp-modal-content-inner');
 
 		const titles: Record<string, string> = {
 			generate: 'Vocabulary Generated',

@@ -1,5 +1,13 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage } from '../../../types';
+import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+
+interface GeminiResponse {
+	candidates?: Array<{
+		content?: {
+			parts?: Array<{ text?: string }>;
+		};
+	}>;
+}
 
 export const createGemini = (config: Config): LLMClient => ({
 	name: 'gemini',
@@ -39,7 +47,7 @@ export const createGemini = (config: Config): LLMClient => ({
 			throw new Error(`Gemini error: ${response.status} - ${response.text}`);
 		}
 
-		const data = JSON.parse(response.text);
+		const data = parseJson<GeminiResponse>(response.text);
 		const candidate = data.candidates?.[0];
 		const content = candidate?.content?.parts?.[0]?.text || '';
 		

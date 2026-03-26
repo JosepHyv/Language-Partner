@@ -58,18 +58,21 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 
 	private addProviderSection(): void {
 		const header = document.createElement('h3');
-		header.textContent = 'Provider Configuration';
-		header.style.marginTop = '24px';
+		header.textContent = 'Provider configuration';
+		header.addClass('lp-settings-section');
 		this.containerEl.appendChild(header);
 
 		new Setting(this.containerEl)
-			.setName('Active Provider')
+			.setName('Active provider')
+			// eslint-disable-next-line obsidianmd/ui/sentence-case
 			.setDesc('Select the LLM provider to use')
 			.addDropdown(drop => {
+				// eslint-disable-next-line obsidianmd/ui/sentence-case
 				drop.addOption('openai', 'OpenAI');
-				drop.addOption('gemini', 'Google Gemini');
-				drop.addOption('anthropic', 'Anthropic (Claude)');
-				drop.addOption('ollama', 'Ollama (Local)');
+				drop.addOption('gemini', 'Gemini');
+				drop.addOption('anthropic', 'Anthropic');
+				drop.addOption('ollama', 'Ollama');
+				// eslint-disable-next-line obsidianmd/ui/sentence-case
 				drop.addOption('minimax', 'MiniMax');
 				drop.setValue(this.plugin.settings.activeProvider);
 				drop.onChange(async (value) => {
@@ -78,16 +81,18 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 				});
 			});
 
-		this.addApiKeyField('openai', 'OpenAI API Key', 'sk-...');
-		this.addApiKeyField('gemini', 'Gemini API Key', 'AIza...');
-		this.addApiKeyField('anthropic', 'Anthropic API Key', 'sk-ant-...');
-		this.addApiKeyField('minimax', 'MiniMax API Key', '...');
-		this.addApiKeyField('qwen', 'Qwen API Key', '...');
+		this.addApiKeyField('openai', 'OpenAI API key', 'sk-...');
+		this.addApiKeyField('gemini', 'Gemini API key', '...');
+		this.addApiKeyField('anthropic', 'Anthropic API key', 'sk-ant-...');
+		this.addApiKeyField('minimax', 'MiniMax API key', '...');
+		this.addApiKeyField('qwen', 'Qwen API key', '...');
 
 		new Setting(this.containerEl)
-			.setName('Ollama Base URL')
+			.setName('Ollama base URL')
+			// eslint-disable-next-line obsidianmd/ui/sentence-case
 			.setDesc('Local Ollama server URL')
 			.addText(text => text
+				// eslint-disable-next-line obsidianmd/ui/sentence-case
 				.setPlaceholder('http://localhost:11434')
 				.setValue(this.plugin.settings.ollama.baseUrl || '')
 				.onChange(async (value) => {
@@ -95,35 +100,35 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				}));
 
-		this.addModelField('openai', 'OpenAI Model');
-		this.addModelField('gemini', 'Gemini Model');
-		this.addModelField('anthropic', 'Anthropic Model');
-		this.addModelField('ollama', 'Ollama Model');
-		this.addModelField('minimax', 'MiniMax Model');
-		this.addModelField('qwen', 'Qwen Model');
+		this.addModelField('openai', 'OpenAI model');
+		this.addModelField('gemini', 'Gemini model');
+		this.addModelField('anthropic', 'Anthropic model');
+		this.addModelField('ollama', 'Ollama model');
+		this.addModelField('minimax', 'MiniMax model');
+		this.addModelField('qwen', 'Qwen model');
 	}
 
 	private addApiKeyField(provider: ProviderType, name: string, placeholder: string): void {
 		const config = this.plugin.settings[provider];
-		const apiKey = provider === 'ollama' ? '' : (config as ProviderConfig).apiKey || '';
+		const apiKey = provider === 'ollama' ? '' : (config).apiKey || '';
 
 		new Setting(this.containerEl)
 			.setName(name)
-			.setDesc(`API key for ${name}`)
+			.setDesc(`API key for ${name.toLowerCase()}`)
 			.addText(text => text
 				.setPlaceholder(placeholder)
 				.setValue(apiKey)
 				.onChange(async (value) => {
-					(config as ProviderConfig).apiKey = value;
+					(config).apiKey = value;
 					await this.plugin.saveSettings();
 				})
-				.inputEl.style.width = '100%');
+				.inputEl.addClass('lp-input-full'));
 	}
 
 	private addModelField(provider: ProviderType, name: string): void {
 		new Setting(this.containerEl)
-			.setName(`${name} Model`)
-			.setDesc(`Model to use for ${name}`)
+			.setName(`${name} model`)
+			.setDesc(`Model to use for ${name.toLowerCase()}`)
 			.addText(text => {
 				const config = provider === 'ollama'
 					? this.plugin.settings.ollama
@@ -143,12 +148,12 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 
 	private addLanguageSection(): void {
 		const header = document.createElement('h3');
-		header.textContent = 'Language Settings';
-		header.style.marginTop = '24px';
+		header.textContent = 'Language settings';
+		header.addClass('lp-settings-section');
 		this.containerEl.appendChild(header);
 
 		new Setting(this.containerEl)
-			.setName('Target Language')
+			.setName('Target language')
 			.setDesc('Language you are learning')
 			.addDropdown(drop => {
 				drop.addOption('en', 'English');
@@ -168,11 +173,11 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 	private addBehaviorSection(): void {
 		const header = document.createElement('h3');
 		header.textContent = 'Behavior';
-		header.style.marginTop = '24px';
+		header.addClass('lp-settings-section');
 		this.containerEl.appendChild(header);
 
 		new Setting(this.containerEl)
-			.setName('Show Modal After Generate')
+			.setName('Show modal after generate')
 			.setDesc('Display results in a modal after generating vocabulary')
 			.addToggle(toggle => {
 				toggle.setValue(this.plugin.settings.showModalAfterGenerate);
@@ -183,7 +188,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(this.containerEl)
-			.setName('Auto Insert Feedback')
+			.setName('Auto insert feedback')
 			.setDesc('Automatically insert feedback at the end of the note')
 			.addToggle(toggle => {
 				toggle.setValue(this.plugin.settings.autoInsertFeedback);
@@ -194,7 +199,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(this.containerEl)
-			.setName('Streaming Response')
+			.setName('Streaming response')
 			.setDesc('Show response as it generates (recommended for local models)')
 			.addToggle(toggle => {
 				toggle.setValue(this.plugin.settings.streaming);

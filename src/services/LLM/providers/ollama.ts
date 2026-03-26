@@ -1,6 +1,10 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage } from '../../../types';
+import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
 import { canUseStreaming } from '../utils/streaming';
+
+interface OllamaResponse {
+	message?: { content?: string };
+}
 
 export const createOllama = (config: Config): LLMClient => ({
 	name: 'ollama',
@@ -37,19 +41,21 @@ export const createOllama = (config: Config): LLMClient => ({
 			throw new Error(`Ollama error: ${response.status} - ${response.text}`);
 		}
 
-		const data = JSON.parse(response.text);
+		const data = parseJson<OllamaResponse>(response.text);
 		return {
 			content: data.message?.content || '',
 		};
 	},
 });
 
+ 
 async function ollamaStreaming(
 	url: string,
 	config: Config,
 	messages: ChatMessage[],
 	onChunk: (chunk: string) => void
 ): Promise<{ content: string }> {
+	/* eslint-disable no-restricted-globals */
 	const response = await fetch(url, {
 		method: 'POST',
 		headers: {
@@ -61,6 +67,7 @@ async function ollamaStreaming(
 			stream: true,
 		}),
 	});
+	/* eslint-enable no-restricted-globals */
 
 	if (!response.ok) {
 		const text = await response.text().catch(() => '');
@@ -91,7 +98,7 @@ async function ollamaStreaming(
 			if (dataStr === '[DONE]') continue;
 
 			try {
-				const parsed = JSON.parse(dataStr);
+				const parsed = parseJson<OllamaResponse>(dataStr);
 				const text = parsed.message?.content || '';
 				if (text) {
 					content += text;

@@ -1,5 +1,10 @@
-import { requestUrl, RequestUrlParam } from 'obsidian';
-import { Config, LLMClient, ChatMessage } from '../../../types';
+import { requestUrl } from 'obsidian';
+import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+
+interface QwenResponse {
+	choices?: Array<{ message?: { content?: string } }>;
+	usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+}
 
 export const createQwen = (config: Config): LLMClient => ({
 	name: 'qwen',
@@ -25,9 +30,9 @@ export const createQwen = (config: Config): LLMClient => ({
 			throw new Error(`Qwen error: ${response.status} - ${response.text}`);
 		}
 
-		const data = JSON.parse(response.text);
+		const data = parseJson<QwenResponse>(response.text);
 		return {
-			content: data.choices[0]?.message?.content || '',
+			content: data.choices?.[0]?.message?.content || '',
 			usage: {
 				prompt_tokens: data.usage?.prompt_tokens,
 				completion_tokens: data.usage?.completion_tokens,

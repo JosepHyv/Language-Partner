@@ -1,4 +1,8 @@
 
+export function parseJson<T>(text: string): T {
+	return JSON.parse(text) as T;
+}
+
 type Usage = {
 	prompt_tokens?: number;
 	completion_tokens?: number;

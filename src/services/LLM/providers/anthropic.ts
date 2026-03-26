@@ -1,5 +1,10 @@
-import { requestUrl, RequestUrlParam } from 'obsidian';
-import { Config, LLMClient, ChatMessage } from '../../../types';
+import { requestUrl } from 'obsidian';
+import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+
+interface AnthropicResponse {
+	content?: Array<{ type: string; text?: string }>;
+	usage?: { input_tokens?: number; output_tokens?: number };
+}
 
 export const createAnthropic = (config: Config): LLMClient => ({
 	name: 'anthropic',
@@ -35,8 +40,8 @@ export const createAnthropic = (config: Config): LLMClient => ({
 			throw new Error(`Anthropic error: ${response.status} - ${response.text}`);
 		}
 
-		const data = JSON.parse(response.text);
-		const textBlock = data.content?.find((block: { type: string }) => block.type === 'text');
+		const data = parseJson<AnthropicResponse>(response.text);
+		const textBlock = data.content?.find((block): block is { type: string; text: string } => block.type === 'text');
 		
 		return {
 			content: textBlock?.text || '',
