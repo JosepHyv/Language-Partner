@@ -42,22 +42,18 @@ export class FeedbackModal extends Modal {
 
 		const header = contentEl.createEl('h2');
 		header.textContent = titles[this.command] || 'Result';
-		header.style.marginBottom = '16px';
+		header.addClass('lp-modal-header');
 
 		this.component.load();
 
 		this.contentDiv = contentEl.createDiv();
-		this.contentDiv.style.marginBottom = '20px';
-		this.contentDiv.style.padding = '12px';
-		this.contentDiv.style.backgroundColor = 'var(--background-secondary)';
-		this.contentDiv.style.borderRadius = '4px';
-		this.contentDiv.style.maxHeight = '40vh';
-		this.contentDiv.style.overflow = 'auto';
+		this.contentDiv.addClass('lp-modal-content');
 
 		if (this.isStreaming) {
-			this.contentDiv.style.fontFamily = 'monospace';
-			this.contentDiv.style.whiteSpace = 'pre-wrap';
-			this.contentDiv.innerHTML = '<span style="color: var(--text-muted)">⏳ Generating...</span>';
+			this.contentDiv.addClass('lp-loading');
+			const loadingSpan = document.createElement('span');
+			loadingSpan.textContent = 'Generating...';
+			this.contentDiv.appendChild(loadingSpan);
 		} else {
 			await MarkdownRenderer.render(
 				this.app,
@@ -69,10 +65,7 @@ export class FeedbackModal extends Modal {
 		}
 
 		const buttonRow = contentEl.createDiv();
-		buttonRow.style.display = 'flex';
-		buttonRow.style.gap = '12px';
-		buttonRow.style.justifyContent = 'flex-end';
-		buttonRow.style.marginTop = '16px';
+		buttonRow.addClass('lp-button-row');
 
 		this.createButton(buttonRow, 'Insert at End', () => this.insertAtEnd());
 		this.createButton(buttonRow, 'Replace', () => this.replaceSelection());
@@ -85,28 +78,21 @@ export class FeedbackModal extends Modal {
 		contentEl.empty();
 	}
 
-	appendChunk(chunk: string) {
-		console.log('[LanguagePartner] Chunk received:', chunk.substring(0, 50));
+	appendChunk(chunk: string): void {
+		console.debug('[LanguagePartner] Chunk received:', chunk.substring(0, 50));
 		this.content += chunk;
 		
 		if (this.contentDiv) {
-			// Remove loading indicator if present
-			const loadingEl = this.contentDiv.querySelector('.streaming-indicator');
-			if (loadingEl) {
-				loadingEl.remove();
-			}
 			this.contentDiv.textContent = this.content;
 		}
 	}
 
-	async finishStreaming() {
-		console.log('[LanguagePartner] Streaming finished, content length:', this.content.length);
+	async finishStreaming(): Promise<void> {
+		console.debug('[LanguagePartner] Streaming finished, content length:', this.content.length);
 		
 		if (this.contentDiv) {
-			// Clear and render markdown
-			this.contentDiv.innerHTML = '';
-			this.contentDiv.style.fontFamily = '';
-			this.contentDiv.style.whiteSpace = '';
+			this.contentDiv.removeClass('lp-loading');
+			this.contentDiv.textContent = '';
 			
 			await MarkdownRenderer.render(
 				this.app,
@@ -118,31 +104,28 @@ export class FeedbackModal extends Modal {
 		}
 	}
 
-	private createButton(parent: HTMLElement, text: string, onClick: () => void) {
+	private createButton(parent: HTMLElement, text: string, onClick: () => void): void {
 		const btn = parent.createEl('button');
 		btn.textContent = text;
-		btn.style.padding = '8px 16px';
-		btn.style.cursor = 'pointer';
-		btn.style.backgroundColor = 'var(--interactive-accent)';
-		btn.style.color = 'var(--text-on-accent)';
-		btn.style.border = 'none';
-		btn.style.borderRadius = '4px';
-		btn.onclick = onClick;
+		btn.addClass('lp-button');
+		btn.onclick = (): void => onClick();
 	}
 
-	private insertAtEnd() {
+	private insertAtEnd(): void {
 		const cursor = this.editor.getCursor();
 		this.editor.replaceRange('\n\n' + this.content, cursor);
 		this.close();
 	}
 
-	private replaceSelection() {
+	private replaceSelection(): void {
 		this.editor.replaceSelection('\n\n' + this.content);
 		this.close();
 	}
 
-	private copyToClipboard() {
-		navigator.clipboard.writeText(this.content);
+	private copyToClipboard(): void {
+		navigator.clipboard.writeText(this.content).catch(() => {
+			console.debug('Failed to copy to clipboard');
+		});
 		this.close();
 	}
 }

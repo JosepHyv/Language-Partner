@@ -1,4 +1,4 @@
-import { requestUrl, RequestUrlParam } from 'obsidian';
+import { requestUrl } from 'obsidian';
 import { Config, LLMClient, ChatMessage } from '../../../types';
 
 export const createMiniMax = (config: Config): LLMClient => ({

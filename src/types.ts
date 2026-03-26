@@ -1,10 +1,10 @@
 
 type Usage = {
-	promtp_tokens?: Number;
-	completion_tokens?: Number;
-	total_tokens?: Number;
-	output_tokens? : Number;
-	input_tokens?: Number;
+	prompt_tokens?: number;
+	completion_tokens?: number;
+	total_tokens?: number;
+	output_tokens?: number;
+	input_tokens?: number;
 }
 type ChatResponse = {
 	content: string;

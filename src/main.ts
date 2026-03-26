@@ -1,4 +1,4 @@
-import { Editor, MarkdownView, Notice, Plugin } from 'obsidian';
+import { Editor, Notice, Plugin } from 'obsidian';
 import { DEFAULT_SETTINGS, LanguagePartnerSettings, LanguagePartnerSettingTab } from "./settings";
 import { AVAILABLE_PROVIDERS, Config } from './types';
 import { CreateClient } from './services/LLM';

@@ -1,5 +1,6 @@
-import { requestUrl, RequestUrlParam } from 'obsidian';
+import { requestUrl } from 'obsidian';
 import { Config, LLMClient, ChatMessage } from '../../../types';
+import { canUseStreaming } from '../utils/streaming';
 
 export const createOllama = (config: Config): LLMClient => ({
 	name: 'ollama',
@@ -8,10 +9,14 @@ export const createOllama = (config: Config): LLMClient => ({
 		const url = `${baseUrl}/api/chat`;
 
 		if (config.streaming && onChunk) {
-			try {
-				return await ollamaStreaming(url, config, messages, onChunk);
-			} catch (err) {
-				console.error('Ollama streaming failed, falling back to non-streaming:', err);
+			if (canUseStreaming()) {
+				try {
+					return await ollamaStreaming(url, config, messages, onChunk);
+				} catch (err) {
+					console.debug('Ollama streaming failed, falling back to non-streaming:', err);
+				}
+			} else {
+				onChunk('Processing...');
 			}
 		}
 

@@ -1,5 +1,6 @@
-import { requestUrl, RequestUrlParam } from 'obsidian';
+import { requestUrl } from 'obsidian';
 import { Config, LLMClient, ChatMessage } from '../../../types';
+import { canUseStreaming } from '../utils/streaming';
 
 export const createOpenAI = (config: Config): LLMClient => ({
 	name: 'openai',
@@ -8,7 +9,12 @@ export const createOpenAI = (config: Config): LLMClient => ({
 		const url = `${baseUrl}/chat/completions`;
 
 		if (config.streaming && onChunk) {
-			return openaiStreaming(url, config, messages, onChunk);
+			if (canUseStreaming()) {
+				return openaiStreaming(url, config, messages, onChunk);
+			} else {
+				// Mobile fallback - use requestUrl without streaming
+				onChunk('Processing...');
+			}
 		}
 
 		const response = await requestUrl({

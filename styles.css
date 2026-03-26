@@ -1,8 +1,41 @@
-/*
+/* Language Partner Modal Styles */
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.lp-modal-content {
+	margin-bottom: 20px;
+	padding: 12px;
+	background-color: var(--background-secondary);
+	border-radius: 4px;
+	max-height: 40vh;
+	overflow: auto;
+}
 
-If your plugin does not need CSS, delete this file.
+.lp-modal-header {
+	margin-bottom: 16px;
+}
 
-*/
+.lp-button-row {
+	display: flex;
+	gap: 12px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+.lp-button {
+	padding: 8px 16px;
+	cursor: pointer;
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border: none;
+	border-radius: 4px;
+}
+
+.lp-loading {
+	color: var(--text-muted);
+	font-family: monospace;
+	white-space: pre-wrap;
+}
+
+.lp-content {
+	font-family: monospace;
+	white-space: pre-wrap;
+}
