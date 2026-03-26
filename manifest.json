@@ -3,7 +3,7 @@
 	"name": "Language Partner",
 	"version": "1.0.0",
 	"minAppVersion": "1.5.0",
-	"description": "AI-powered language learning assistant for writing, vocabulary, and feedback",
+	"description": "AI-powered language learning assistant for writing, vocabulary, and feedback.",
 	"author": "Josephyv",
 	"authorUrl": "https://github.com/Josephyv",
 	"isDesktopOnly": false
