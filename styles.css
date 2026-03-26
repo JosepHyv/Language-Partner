@@ -53,3 +53,29 @@
 .lp-input-full {
 	width: 100%;
 }
+
+.lp-spinner-container {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 16px;
+}
+
+.lp-spinner {
+	width: 32px;
+	height: 32px;
+	border: 3px solid var(--background-modifier-border);
+	border-top: 3px solid var(--interactive-accent);
+	border-radius: 50%;
+	animation: lp-spin 1s linear infinite;
+}
+
+@keyframes lp-spin {
+	0% { transform: rotate(0deg); }
+	100% { transform: rotate(360deg); }
+}
+
+.lp-loading-text {
+	color: var(--text-muted);
+	font-size: 14px;
+	margin-top: 12px;
+}

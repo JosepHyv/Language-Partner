@@ -9,7 +9,8 @@ import { Config, LLMClient } from "../../types";
 export const CreateClient = (config: Config | undefined): LLMClient | undefined => {
 	if (!config) return undefined;
 
-	switch (config.provider) {
+	const provider = config.provider.toLowerCase();
+	switch (provider) {
 		case 'openai':
 			return createOpenAI(config);
 		case 'ollama':

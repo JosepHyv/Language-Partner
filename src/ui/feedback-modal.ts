@@ -8,22 +8,17 @@ export class FeedbackModal extends Modal {
 	private command: CommandType;
 	private component: Component;
 	private contentDiv: HTMLElement | null = null;
-	private onChunk: ((chunk: string) => void) | null = null;
-	private isStreaming: boolean = false;
 
 	constructor(
 		app: App,
 		content: string,
 		editor: Editor,
-		command: CommandType,
-		onChunk?: (chunk: string) => void
+		command: CommandType
 	) {
 		super(app);
 		this.content = content;
 		this.editor = editor;
 		this.command = command;
-		this.onChunk = onChunk || null;
-		this.isStreaming = !!onChunk;
 		this.component = new Component();
 	}
 
@@ -33,9 +28,9 @@ export class FeedbackModal extends Modal {
 		contentEl.addClass('lp-modal-content-inner');
 
 		const titles: Record<string, string> = {
-			generate: 'Vocabulary Generated',
-			check: 'Writing Feedback',
-			rewrite: 'Rewrite Suggestions',
+			generate: 'Vocabulary generated',
+			check: 'Writing feedback',
+			rewrite: 'Rewrite suggestions',
 		};
 
 		const header = contentEl.createEl('h2');
@@ -47,25 +42,12 @@ export class FeedbackModal extends Modal {
 		this.contentDiv = contentEl.createDiv();
 		this.contentDiv.addClass('lp-modal-content');
 
-		if (this.isStreaming) {
-			this.contentDiv.addClass('lp-loading');
-			const loadingSpan = document.createElement('span');
-			loadingSpan.textContent = 'Generating...';
-			this.contentDiv.appendChild(loadingSpan);
-		} else {
-			await MarkdownRenderer.render(
-				this.app,
-				this.content || '',
-				this.contentDiv,
-				'',
-				this.component
-			);
-		}
+		this.showLoading();
 
 		const buttonRow = contentEl.createDiv();
 		buttonRow.addClass('lp-button-row');
 
-		this.createButton(buttonRow, 'Insert at End', () => this.insertAtEnd());
+		this.createButton(buttonRow, 'Insert at end', () => this.insertAtEnd());
 		this.createButton(buttonRow, 'Replace', () => this.replaceSelection());
 		this.createButton(buttonRow, 'Copy', () => this.copyToClipboard());
 	}
@@ -76,25 +58,33 @@ export class FeedbackModal extends Modal {
 		contentEl.empty();
 	}
 
-	appendChunk(chunk: string): void {
-		console.debug('[LanguagePartner] Chunk received:', chunk.substring(0, 50));
-		this.content += chunk;
-		
+	showLoading(): void {
 		if (this.contentDiv) {
-			this.contentDiv.textContent = this.content;
+			this.contentDiv.empty();
+			this.contentDiv.addClass('lp-loading');
+
+			const spinnerContainer = this.contentDiv.createDiv();
+			spinnerContainer.addClass('lp-spinner-container');
+
+			const spinner = spinnerContainer.createDiv();
+			spinner.addClass('lp-spinner');
+
+			const loadingText = this.contentDiv.createDiv();
+			loadingText.addClass('lp-loading-text');
+			loadingText.textContent = 'Processing...';
 		}
 	}
 
-	async finishStreaming(): Promise<void> {
-		console.debug('[LanguagePartner] Streaming finished, content length:', this.content.length);
-		
+	async showContent(content: string): Promise<void> {
+		this.content = content;
+
 		if (this.contentDiv) {
 			this.contentDiv.removeClass('lp-loading');
-			this.contentDiv.textContent = '';
-			
+			this.contentDiv.empty();
+
 			await MarkdownRenderer.render(
 				this.app,
-				this.content || '',
+				content || '',
 				this.contentDiv,
 				'',
 				this.component

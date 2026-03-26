@@ -1,6 +1,7 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import LanguagePartner from "./main";
 import { AvailableProviders, AVAILABLE_PROVIDERS } from "types";
+import { PROVIDER_LABELS } from "./constants/providers";
 export type TargetLanguage = 'en' | 'es' | 'ru' | 'zh' | 'ja' | 'de';
 export type ProviderType = typeof AVAILABLE_PROVIDERS[number];
 
@@ -22,7 +23,6 @@ export interface LanguagePartnerSettings {
 	targetLanguage: TargetLanguage;
 	showModalAfterGenerate: boolean;
 	autoInsertFeedback: boolean;
-	streaming: boolean;
 }
 
 export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
@@ -36,7 +36,6 @@ export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
 	targetLanguage: 'en',
 	showModalAfterGenerate: true,
 	autoInsertFeedback: false,
-	streaming: false,
 };
 
 export class LanguagePartnerSettingTab extends PluginSettingTab {
@@ -64,16 +63,13 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 
 		new Setting(this.containerEl)
 			.setName('Active provider')
-			// eslint-disable-next-line obsidianmd/ui/sentence-case
-			.setDesc('Select the LLM provider to use')
+			.setDesc('Select the provider to use')
 			.addDropdown(drop => {
-				// eslint-disable-next-line obsidianmd/ui/sentence-case
-				drop.addOption('openai', 'OpenAI');
-				drop.addOption('gemini', 'Gemini');
-				drop.addOption('anthropic', 'Anthropic');
-				drop.addOption('ollama', 'Ollama');
-				// eslint-disable-next-line obsidianmd/ui/sentence-case
-				drop.addOption('minimax', 'MiniMax');
+				drop.addOption('openai', PROVIDER_LABELS.openai);
+				drop.addOption('gemini', PROVIDER_LABELS.gemini);
+				drop.addOption('anthropic', PROVIDER_LABELS.anthropic);
+				drop.addOption('ollama', PROVIDER_LABELS.ollama);
+				drop.addOption('minimax', PROVIDER_LABELS.minimax);
 				drop.setValue(this.plugin.settings.activeProvider);
 				drop.onChange(async (value) => {
 					this.plugin.settings.activeProvider = value as ProviderType;
@@ -82,18 +78,15 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 			});
 
 		this.addApiKeyField('openai', 'OpenAI API key', 'sk-...');
-		this.addApiKeyField('gemini', 'Gemini API key', '...');
-		this.addApiKeyField('anthropic', 'Anthropic API key', 'sk-ant-...');
-		this.addApiKeyField('minimax', 'MiniMax API key', '...');
-		this.addApiKeyField('qwen', 'Qwen API key', '...');
+		this.addApiKeyField('gemini', 'gemini API key', '...');
+		this.addApiKeyField('anthropic', 'anthropic API key', 'sk-ant-...');
+		this.addApiKeyField('minimax', 'minimax API key', '...');
+		this.addApiKeyField('qwen', 'qwen API key', '...');
 
 		new Setting(this.containerEl)
 			.setName('Ollama base URL')
-			// eslint-disable-next-line obsidianmd/ui/sentence-case
-			.setDesc('Local Ollama server URL')
+			.setDesc('Local ollama server URL')
 			.addText(text => text
-				// eslint-disable-next-line obsidianmd/ui/sentence-case
-				.setPlaceholder('http://localhost:11434')
 				.setValue(this.plugin.settings.ollama.baseUrl || '')
 				.onChange(async (value) => {
 					this.plugin.settings.ollama.baseUrl = value;
@@ -114,7 +107,7 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 
 		new Setting(this.containerEl)
 			.setName(name)
-			.setDesc(`API key for ${name.toLowerCase()}`)
+			.setDesc(`API key for ${PROVIDER_LABELS[provider] || provider}`)
 			.addText(text => text
 				.setPlaceholder(placeholder)
 				.setValue(apiKey)
@@ -126,9 +119,10 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 	}
 
 	private addModelField(provider: ProviderType, name: string): void {
+		const providerLabel = PROVIDER_LABELS[provider] || provider;
 		new Setting(this.containerEl)
-			.setName(`${name} model`)
-			.setDesc(`Model to use for ${name.toLowerCase()}`)
+			.setName(`${providerLabel} model`)
+			.setDesc(`Model to use for ${providerLabel}`)
 			.addText(text => {
 				const config = provider === 'ollama'
 					? this.plugin.settings.ollama
@@ -194,17 +188,6 @@ export class LanguagePartnerSettingTab extends PluginSettingTab {
 				toggle.setValue(this.plugin.settings.autoInsertFeedback);
 				toggle.onChange(async (value) => {
 					this.plugin.settings.autoInsertFeedback = value;
-					await this.plugin.saveSettings();
-				});
-			});
-
-		new Setting(this.containerEl)
-			.setName('Streaming response')
-			.setDesc('Show response as it generates (recommended for local models)')
-			.addToggle(toggle => {
-				toggle.setValue(this.plugin.settings.streaming);
-				toggle.onChange(async (value) => {
-					this.plugin.settings.streaming = value;
 					await this.plugin.saveSettings();
 				});
 			});

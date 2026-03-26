@@ -19,7 +19,6 @@ export default class LanguagePartner extends Plugin {
 			model: providerSettings.model,
 			apiKey: providerSettings.apiKey,
 			baseUrl: providerSettings.baseUrl,
-			streaming: this.settings.streaming,
 		};
 
 		const client = CreateClient(config);
@@ -49,28 +48,18 @@ export default class LanguagePartner extends Plugin {
 			return;
 		}
 
-		new Notice(`Processing ${words.length} words...`);
+		const modal = new FeedbackModal(this.app, '', editor, 'generate');
+		modal.open();
 
 		try {
 			const client = this.getClient();
 			const messages = createVocabularyPrompt(words, this.settings.targetLanguage);
-
-			if (this.settings.streaming) {
-				const modal = new FeedbackModal(this.app, '', editor, 'generate');
-				modal.open();
-				
-				await client.chat(messages, (chunk) => {
-					modal.appendChunk(chunk);
-				});
-				
-				await modal.finishStreaming();
-			} else {
-				const response = await client.chat(messages);
-				new FeedbackModal(this.app, response.content, editor, 'generate').open();
-			}
+			const response = await client.chat(messages);
+			await modal.showContent(response.content);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);
+			modal.close();
 		}
 	}
 
@@ -81,28 +70,18 @@ export default class LanguagePartner extends Plugin {
 			return;
 		}
 
-		new Notice('Analyzing text...');
+		const modal = new FeedbackModal(this.app, '', editor, 'check');
+		modal.open();
 
 		try {
 			const client = this.getClient();
 			const messages = createCheckPrompt(selection, this.settings.targetLanguage);
-
-			if (this.settings.streaming) {
-				const modal = new FeedbackModal(this.app, '', editor, 'check');
-				modal.open();
-				
-				await client.chat(messages, (chunk) => {
-					modal.appendChunk(chunk);
-				});
-				
-				await modal.finishStreaming();
-			} else {
-				const response = await client.chat(messages);
-				new FeedbackModal(this.app, response.content, editor, 'check').open();
-			}
+			const response = await client.chat(messages);
+			await modal.showContent(response.content);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);
+			modal.close();
 		}
 	}
 
@@ -113,28 +92,18 @@ export default class LanguagePartner extends Plugin {
 			return;
 		}
 
-		new Notice('Generating alternatives...');
+		const modal = new FeedbackModal(this.app, '', editor, 'rewrite');
+		modal.open();
 
 		try {
 			const client = this.getClient();
 			const messages = createRewritePrompt(selection, this.settings.targetLanguage);
-
-			if (this.settings.streaming) {
-				const modal = new FeedbackModal(this.app, '', editor, 'rewrite');
-				modal.open();
-				
-				await client.chat(messages, (chunk) => {
-					modal.appendChunk(chunk);
-				});
-				
-				await modal.finishStreaming();
-			} else {
-				const response = await client.chat(messages);
-				new FeedbackModal(this.app, response.content, editor, 'rewrite').open();
-			}
+			const response = await client.chat(messages);
+			await modal.showContent(response.content);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			new Notice(`Error: ${message}`);
+			modal.close();
 		}
 	}
 
