@@ -22,7 +22,7 @@ export class FeedbackModal extends Modal {
 		this.component = new Component();
 	}
 
-	async onOpen() {
+	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
 		contentEl.addClass('lp-modal-content-inner');
