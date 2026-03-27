@@ -1,5 +1,5 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+import { Config, LLMClient, ChatMessage, safeParseJson } from '../../../types';
 
 interface OpenAIResponse {
 	choices?: Array<{ message?: { content?: string } }>;
@@ -29,9 +29,13 @@ export const createOpenAI = (config: Config): LLMClient => ({
 			throw new Error(`OpenAI error: ${response.status} - ${response.text}`);
 		}
 
-		const data = parseJson<OpenAIResponse>(response.text);
+		const data = safeParseJson<OpenAIResponse>(response.text);
+		if (!data) {
+			throw new Error('Failed to parse OpenAI response');
+		}
+
 		return {
-			content: data.choices?.[0]?.message?.content || '',
+			content: data.choices?.[0]?.message?.content || response.text,
 			usage: {
 				prompt_tokens: data.usage?.prompt_tokens,
 				completion_tokens: data.usage?.completion_tokens,

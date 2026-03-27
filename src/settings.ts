@@ -28,7 +28,7 @@ export interface LanguagePartnerSettings {
 export const DEFAULT_SETTINGS: LanguagePartnerSettings = {
 	activeProvider: 'openai',
 	openai: { apiKey: '', model: 'gpt-5.4-nano' },
-	gemini: { apiKey: '', model: 'gemini-3.1-flash-lite-preview' },
+	gemini: { apiKey: '', model: 'gemini-3-flash-preview' },
 	anthropic: { apiKey: '', model: 'claude-sonnet-4-6' },
 	ollama: { baseUrl: 'http://localhost:11434', model: 'llama3.2:1b' },
 	minimax: { baseUrl: 'https://api.minimax.io/anthropic', apiKey: '', model: 'MiniMax-M2.7-highspeed' },

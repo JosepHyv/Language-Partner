@@ -1,6 +1,21 @@
 
 export function parseJson<T>(text: string): T {
-	return JSON.parse(text) as T;
+	let cleaned = text.trim();
+
+	cleaned = cleaned.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+	cleaned = cleaned.replace(/^```\s*/i, '').replace(/```$/, '').trim();
+
+	cleaned = cleaned.replace(/^\uFEFF/, '');
+
+	return JSON.parse(cleaned) as T;
+}
+
+export function safeParseJson<T>(text: string): T | null {
+	try {
+		return parseJson<T>(text);
+	} catch {
+		return null;
+	}
 }
 
 type Usage = {

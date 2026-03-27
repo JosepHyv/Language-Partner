@@ -1,7 +1,9 @@
 import { ChatMessage } from '../../../types';
 
 const SYSTEM_REWRITE = `You are a language learning assistant specialized in helping learners express ideas more naturally.
-Your task is to take a text and provide alternative ways to express the same idea, making it sound more natural and native-like.`;
+Your task is to take a text and provide alternative ways to express the same idea, making it sound more natural and native-like.
+
+CRITICAL: Respond ONLY with the alternatives in Markdown format. No explanations, no introductions, no code blocks. Start directly with ### Natural Alternatives`;
 
 const REWRITE_FEW_SHOT = `
 Example input:
@@ -41,7 +43,11 @@ const createRewritePrompt = (text: string, targetLang: string): ChatMessage[] =>
 
 ${REWRITE_FEW_SHOT}
 
-Provide alternatives that sound natural to native speakers.`;
+IMPORTANT:
+- Output ONLY the alternatives in Markdown format
+- Do NOT include any other text
+- Do NOT use code blocks
+- Start your response directly with ### Natural Alternatives`;
 
   return [
     { role: 'system', content: SYSTEM_REWRITE },
@@ -71,7 +77,13 @@ Provide 3 alternative versions:
 2. **Formal**: [more formal version]
 3. **Polished**: [refined professional version]
 
-Also explain briefly why the original might sound unnatural and suggest improvements.`;
+Also explain briefly why the original might sound unnatural and suggest improvements.
+
+IMPORTANT:
+- Output ONLY the alternatives in Markdown format
+- Do NOT include any other text
+- Do NOT use code blocks
+- Start your response directly with the alternatives`;
 
   return [
     { role: 'system', content: SYSTEM_REWRITE },

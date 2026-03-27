@@ -1,5 +1,5 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+import { Config, LLMClient, ChatMessage, safeParseJson } from '../../../types';
 
 interface AnthropicResponse {
 	content?: Array<{ type: string; text?: string }>;
@@ -40,11 +40,15 @@ export const createAnthropic = (config: Config): LLMClient => ({
 			throw new Error(`Anthropic error: ${response.status} - ${response.text}`);
 		}
 
-		const data = parseJson<AnthropicResponse>(response.text);
+		const data = safeParseJson<AnthropicResponse>(response.text);
+		if (!data) {
+			throw new Error('Failed to parse Anthropic response');
+		}
+
 		const textBlock = data.content?.find((block): block is { type: string; text: string } => block.type === 'text');
-		
+
 		return {
-			content: textBlock?.text || '',
+			content: textBlock?.text || response.text,
 			usage: {
 				input_tokens: data.usage?.input_tokens,
 				output_tokens: data.usage?.output_tokens,

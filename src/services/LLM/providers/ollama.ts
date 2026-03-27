@@ -1,5 +1,5 @@
 import { requestUrl } from 'obsidian';
-import { Config, LLMClient, ChatMessage, parseJson } from '../../../types';
+import { Config, LLMClient, ChatMessage, safeParseJson } from '../../../types';
 
 interface OllamaResponse {
 	message?: { content?: string };
@@ -20,6 +20,7 @@ export const createOllama = (config: Config): LLMClient => ({
 			body: JSON.stringify({
 				model: config.model,
 				messages: messages,
+				stream: false,
 			}),
 		});
 
@@ -27,9 +28,13 @@ export const createOllama = (config: Config): LLMClient => ({
 			throw new Error(`Ollama error: ${response.status} - ${response.text}`);
 		}
 
-		const data = parseJson<OllamaResponse>(response.text);
+		const data = safeParseJson<OllamaResponse>(response.text);
+		if (!data) {
+			throw new Error('Failed to parse Ollama response');
+		}
+
 		return {
-			content: data.message?.content || '',
+			content: data.message?.content || response.text,
 		};
 	},
 });

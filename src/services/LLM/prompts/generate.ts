@@ -2,7 +2,9 @@ import { ChatMessage } from '../../../types';
 
 const SYSTEM_VOCABULARY = `You are a language learning assistant specialized in vocabulary expansion. 
 Your task is to generate vocabulary tables that help learners understand new words in context.
-Always provide accurate translations and natural example sentences.`;
+Always provide accurate translations and natural example sentences.
+
+CRITICAL: Respond ONLY with the vocabulary table in Markdown format. No explanations, no introductions, no code blocks. Start directly with the table.`;
 
 const VOCABULARY_FEW_SHOT = `
 Example input:
@@ -30,13 +32,18 @@ const createVocabularyPrompt = (words: string[], targetLang: string): ChatMessag
 
   const langName = langMap[targetLang] || 'English';
 
-  const userContent = `Generate vocabulary table for these words/phrases:
+  const userContent = `Generate a vocabulary table for these words/phrases:
 ${words.join('\n')}
 
 Target language: ${langName}
+
 ${VOCABULARY_FEW_SHOT}
 
-Output only the Markdown table, no additional text.`;
+IMPORTANT: 
+- Output ONLY the Markdown table
+- Do NOT include any other text
+- Do NOT use code blocks
+- Start your response directly with the table (with | characters)`;
 
   return [
     { role: 'system', content: SYSTEM_VOCABULARY },
@@ -67,9 +74,14 @@ const createVocabularyWithContextPrompt = (
 ${wordList}
 
 Target language: ${langName}
+
 ${VOCABULARY_FEW_SHOT}
 
-Output only the Markdown table, no additional text.`;
+IMPORTANT: 
+- Output ONLY the Markdown table
+- Do NOT include any other text
+- Do NOT use code blocks
+- Start your response directly with the table (with | characters)`;
 
   return [
     { role: 'system', content: SYSTEM_VOCABULARY },
